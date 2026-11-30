@@ -256,11 +256,14 @@ def arrowhead(d, x, y, ang, color, size=13):
 BASE_BG = Image.new("RGB", (W, H), BG)
 
 # ── measured landmarks ────────────────────────────────────────────────────────
-TOWEL_A  = (0.79, 0.35); DETER_B  = (0.43, 0.42)
-DETER_BP = (0.425, 0.415); TOWEL_BP = (0.900, 0.550)
-QUESTION = ("“When I am using the pink towel, where is the green "
-            "laundry detergent located relative to me?”")
-PW, PH = 435, 325
+#   spatial example = paper Figure 2 (MMSI val_mmsi_2); all four images are 5:4
+IN1, IN2 = "spatial_input_1.png", "spatial_input_2.png"
+UNIFIED, TOPDOWN = "spatial_unified.png", "spatial_topdown.png"
+CUE_A    = (0.52, 0.53); WINE_B   = (0.29, 0.60)     # on the two input photos
+CUE_MAP  = (0.335, 0.12); WINE_MAP = (0.885, 0.82)   # on the generated top-down map
+QUESTION = ("“The fireplace is directly north of the billiard cue. "
+            "In which direction is the wine cabinet from the billiard cue?”")
+PW, PH = 420, 336
 PXL, PXR, PYC = 1117, 1583, 540
 
 CHAPTERS = [(0, 15.4, "I.  THE QUESTION"), (15.4, 24, "II.  THE LIMITATION"),
@@ -328,10 +331,10 @@ def s_hook(base, d, t):                                          # 0 – 14
     rblock(base, QUESTION, F("display", 56), M, 300, INK, prog(t, .5, 1.7),
            maxw=760, lh=76, stagger=.17)
     pin = eo5(prog(t, 1.3, 1.1))
-    card(base, "image25.png", int(lerp(W + 340, PXL, pin)), PYC, PW, PH)
-    card(base, "image26.png", int(lerp(W + 900, PXR, pin)), PYC, PW, PH)
-    for (nx, ny), lab, lx, s0 in ((TOWEL_A, "PINK TOWEL", PXL, 6.4),
-                                  (DETER_B, "GREEN DETERGENT", PXR, 6.9)):
+    card(base, IN1, int(lerp(W + 340, PXL, pin)), PYC, PW, PH)
+    card(base, IN2, int(lerp(W + 900, PXR, pin)), PYC, PW, PH)
+    for (nx, ny), lab, lx, s0 in ((CUE_A, "BILLIARD CUE", PXL, 6.4),
+                                  (WINE_B, "WINE CABINET", PXR, 6.9)):
         a = fade(t, s0, .5)
         if a <= .01: continue
         ring(base, (lx - PW // 2) + nx * PW, (PYC - PH // 2) + ny * PH, 30, RED, a, 5)
@@ -346,13 +349,13 @@ def s_hook(base, d, t):                                          # 0 – 14
           prog(t, 13.4, .9))
 
 def s_limit(base, d, t):                                         # 15.4 – 24
-    card(base, "image25.png", 1300, 300, 340, 254)
-    card(base, "image26.png", 1650, 300, 340, 254)
+    card(base, IN1, 1300, 300, 320, 256)
+    card(base, IN2, 1650, 300, 320, 256)
     tracked(base, "THE MODEL REASONS IN TEXT", F("caps", 24), M, 250, MUTED,
             fade(t, 15.8, .5), tr=5)
-    lines = [("Image 1 has a sink, a mirror, and a pink towel.", MUTED),
-             ("Image 2 has a shower, a vanity, and a green bottle.", MUTED),
-             ("The towel and the bottle never appear in the same image,", MUTED),
+    lines = [("Image 1 has a pool table, a fireplace, and a cue rack.", MUTED),
+             ("Image 2 has a wine cabinet set into an alcove.", MUTED),
+             ("The cue rack and the wine cabinet are never in one image,", MUTED),
              ("so I cannot tell where one is relative to the other.", TERRA)]
     f = F("mono", 27)
     for i, (ln, col) in enumerate(lines):
@@ -487,42 +490,42 @@ def s_reimagin(base, d, t):                                      # 54.4 – 86
         rblock(base, QUESTION, F("serif", 37), M, 166, INK, fade(t, 62.6, .6),
                maxw=1680, lh=47)
         dlg_text(base, d, t, 1, "First, I will create a unified view of the scene.",
-                 'unified = generate_image("combine the two images into a '
+                 'unified = generate_image("combine the two images to create a '
                  'unified view", image_1, image_2)', 63.2, 64.5)
         a = fade(t, 62.8, .6)
         tracked(base, "INPUT", F("caps", 26), 1360, 288, MUTED, a, tr=5, anchor="m")
-        card(base, "image25.png", 1197, 432, 306, 229, a)
-        card(base, "image26.png", 1523, 432, 306, 229, a)
+        card(base, IN1, 1197, 432, 290, 232, a)
+        card(base, IN2, 1523, 432, 290, 232, a)
         gen_arrow_v(base, d, t, 1360, 552, 602, 66.4)
         ga = fade(t, 67.1, .7)
         tracked(base, "GENERATED", F("caps", 26), 1360, 634, GOLD, ga, tr=5.5, anchor="m")
-        card(base, "image29.png", 1360, 829, 428, 320, ga, hi=True)
+        card(base, UNIFIED, 1360, 829, 400, 320, ga, hi=True)
     elif t < 78.5:                                               # turn 2
         dlg_text(base, d, t, 2, "A top-down map will make the relative positions clear.",
                  'top_down = generate_image("create a top-down map of this scene", unified)',
                  70.9, 72.2)
         a = fade(t, 70.5, .5)
         tracked(base, "UNIFIED VIEW", F("caps", 26), 1360, 210, MUTED, a, tr=5, anchor="m")
-        card(base, "image29.png", 1360, 372, 340, 254, a)
+        card(base, UNIFIED, 1360, 372, 318, 254, a)
         gen_arrow_v(base, d, t, 1360, 512, 566, 74.1)
         ga = fade(t, 74.7, .7)
         tracked(base, "GENERATED", F("caps", 26), 1360, 612, GOLD, ga, tr=5.5, anchor="m")
-        card(base, "image27.png", 1360, 826, 520, 388, ga, hi=True)
+        card(base, TOPDOWN, 1360, 826, 485, 388, ga, hi=True)
     else:                                                        # the answer
         a = fade(t, 78.7, .5)
-        bw, bh, bcx, bcy = 720, 537, 540, 580
-        card(base, "image27.png", bcx, bcy, bw, bh, a, hi=True)
+        bw, bh, bcx, bcy = 680, 544, 540, 580
+        card(base, TOPDOWN, bcx, bcy, bw, bh, a, hi=True)
         X0, Y0 = bcx - bw // 2, bcy - bh // 2
-        for (nx, ny), s0 in ((DETER_BP, 79.5), (TOWEL_BP, 79.9)):
-            ring(base, X0 + nx * bw, Y0 + ny * bh, 32, RED, fade(t, s0, .45), 5)
+        for (nx, ny), rad, s0 in ((CUE_MAP, 32, 79.5), (WINE_MAP, 50, 79.9)):
+            ring(base, X0 + nx * bw, Y0 + ny * bh, rad, RED, fade(t, s0, .45), 5)
         tracked(base, "THOUGHT 3", F("caps", 26), 1010, 322, TERRA, fade(t, 80.6, .4), tr=5)
-        rblock(base, "If I am facing the towel, I am facing the right wall. "
-                     "From there, the detergent is to my back left.", F("italic", 40), 1010,
+        rblock(base, "The fireplace is north of the cue rack, so north points right on this map. "
+                     "The wine cabinet is right of and below the cue rack.", F("italic", 40), 1010,
                392, INK, prog(t, 80.8, 1.1), maxw=790, lh=52)
         tracked(base, "ANSWER", F("caps", 26), 1010, 600, TERRA, fade(t, 83.2, .4), tr=5)
-        rtext(base, "Back Left", F("display", 76), 1010, 682, GREEN, prog(t, 83.4, .8))
+        rtext(base, "Northeast", F("display", 76), 1010, 682, GREEN, prog(t, 83.4, .8))
         if t >= 84.1:
-            check(d, 1010 + F("display", 76).getlength("Back Left") + 56, 682, 24, GREEN, 7,
+            check(d, 1010 + F("display", 76).getlength("Northeast") + 56, 682, 24, GREEN, 7,
                   prog(t, 84.1, .4))
 
 # ── VI. Many tasks ────────────────────────────────────────────────────────────
@@ -671,9 +674,9 @@ def s_discovered(base, d, t):                                    # 122.8 – 139
              fade(t, 138.35, .45) * a, fillc=BG, txtc=GREEN, edge=GREEN)
 
 # ── VIII. Results ─────────────────────────────────────────────────────────────
-BARS = [("Collision", 44.7, 51.0, 54.0), ("Spatial", 36.0, 37.7, 43.7),
-        ("Puzzle", 29.5, 16.7, 44.9), ("Tracing", 48.5, 41.7, 73.5),
-        ("Depth", 83.9, 88.7, 89.2)]
+BARS = [("Collision", 44.7, 51.0, 54.0), ("Spatial", 36.0, 40.3, 43.7),   # paper Table 1, GPT-5
+        ("Puzzle", 29.5, 16.7, 44.9), ("Tracing", 47.3, 41.7, 71.0),
+        ("Depth", 83.9, 88.7, 89.0)]
 B1, B2 = (190, 178, 158), (146, 158, 176)   # sand · dusty-blue (No tools · Fixed tools)
 def s_results(base, d, t):                                       # 140.4 – 151
     a = fade(t, 140.5, .5)
@@ -744,8 +747,8 @@ def s_tts(base, d, t):                                           # test-time sca
     tracked(base, "SPATIAL REASONING ACCURACY  ·  SINGLE GENERATION vs. BEST OF 10",
             F("caps", 22), W // 2, 806, MUTED, a, tr=3.5, anchor="m")
     ga = fade(t, 5.0, .6)
-    for (name, a0, a1), gx in zip([("GEMINI-3.1-PRO", "51", "59"), ("GPT-5", "39", "44"),
-                                    ("QWEN-3.5-27B", "42", "54")],
+    for (name, a0, a1), gx in zip([("GEMINI-3.1-PRO", "53", "59"), ("GPT-5", "40", "44"),
+                                    ("QWEN-3.5-27B", "42", "48")],          # 53.3→59.0, 39.7→43.7, 41.7→48.0
                                    [W // 2 - 470, W // 2, W // 2 + 470]):
         tracked(base, name, F("caps", 22), gx, 864, MUTED, ga, tr=3, anchor="m")
         f = F("display", 46); gap = 68
