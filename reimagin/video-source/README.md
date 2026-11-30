@@ -31,3 +31,13 @@ The renderer overwrites that output file when run again.
 
 Generated videos are ignored here. The website's existing MP4 is stored separately
 in `reimagin/assets/video/`.
+
+## Update the website video
+
+After rendering, copy the video and a poster frame into the site assets:
+
+```sh
+cp reimagin_explainer_v2.mp4 ../assets/video/reimagin-explainer.mp4
+ffmpeg -y -ss 15 -i reimagin_explainer_v2.mp4 -frames:v 1 -vf scale=1280:720 -q:v 3 \
+    ../assets/img/reimagin/video-poster.jpg
+```
